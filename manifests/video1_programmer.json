@@ -1,0 +1,164 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "scenes": [
+    {
+      "id": "v1-01-title",
+      "image_path": "build/slides/v1-01-title.png",
+      "text": "Welcome. In this video, we will explore the architecture of a custom stochastic system-dynamics Monte Carlo simulation of our Solar System's economy from 2026 to 2076, coded in Rust. We designed this model to study how Earth's economy integrates with expanding off-planet space automation, dynamic geopolitical frictions, and artificial general intelligence adoption timelines. Over the next twelve scenes, we will walk you through the codebase, the unique memory safety mechanisms, parallel concurrency optimizations, macroeconomic deflation algorithms, and decadal portfolio solver mathematics that power this high-performance simulation.",
+      "title": "SYSTEM ARCHITECTURE",
+      "subtitle": "Rust-Based Solar System Monte Carlo Simulation",
+      "slide_type": "title",
+      "tail_seconds": 2.0
+    },
+    {
+      "id": "v1-02-structs",
+      "image_path": "build/slides/v1-02-structs.png",
+      "text": "Let us examine the baseline structural state. In Rust, we represent this using two main data structures: PolicyConfig and MarketState. PolicyConfig holds the active governance parameters, such as tax and tariff rates, state-subsidized R-and-D rates, and AI adoption timelines. MarketState tracks our running five-decade simulation, storing variables like planetary GDP, corporate liquidity on Earth, and stock valuations of the primary space conglomerates SPCX, Rocket Lab, and Lunar Outpost. These structs form the robust static foundation of our system-dynamics modeling.",
+      "title": "CORE DATA STRUCTURES",
+      "subtitle": "Defining the Policy Parameters and Market State",
+      "slide_type": "code",
+      "code_snippet": "pub struct PolicyConfig {\n    pub name: &'static str,\n    pub tax_tariff_rate: f64,\n    pub state_subsidy_rate: f64,\n    pub open_market_freedom: f64,\n    pub white_collar_ai_start_year: usize,\n    pub white_collar_ai_saturation_years: usize,\n    pub white_collar_gdp_impact_earth: f64,\n    pub manual_labor_ai_start_year: usize,\n    pub manual_labor_ai_saturation_years: usize,\n    pub manual_labor_scaling_space: f64,\n    pub ai_regulation_factor: f64,\n    pub buyback_utilization_rate: f64,\n    pub dividend_policy: DividendPolicy,\n    pub space_company_defection: bool,\n    pub hostile_defection: bool,\n    pub nationalization: bool,\n}",
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-03-memory-layout",
+      "image_path": "build/slides/v1-03-memory-layout.png",
+      "text": "One of the most unique aspects of Rust is its zero-cost abstractions and highly optimized memory layout structure. In our PolicyConfig struct, the name is stored as an immutable string slice with a static lifetime annotation. This tells the compiler that the name resides directly inside the compiled binary payload, avoiding heap allocation and runtime pointer overhead. Additionally, fields are packed sequentially to minimize padding bytes on the stack, ensuring that spawning millions of parallel MarketState paths consumes a minimal memory footprint with absolutely zero garbage collection pauses.",
+      "title": "MEMORY & STRUCT OPTIMIZATION",
+      "subtitle": "Zero-Cost Abstractions and Padding Minimization",
+      "slide_type": "text-card",
+      "bullets": [
+        "Static Lifetimes: Name field utilizes static lifetimes to prevent unnecessary heap strings.",
+        "Struct Alignment: Packed stacking minimizes memory alignment overhead across nested structs.",
+        "Zero-GC Overhead: Explicit memory reclamation guarantees consistent microsecond executions.",
+        "Safety Boundaries: Strict static ownership bounds protect simulation memory cells from corruption."
+      ],
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-04-concurrency-rust",
+      "image_path": "build/slides/v1-04-concurrency-rust.png",
+      "text": "To achieve high performance across five-thousand Monte Carlo runs, we scale the simulation concurrently using Rust's native operating system threads. Because the compiler strictly enforces the Send and Sync traits at compile time, we are able to copy or share state representations between threads with a 100% guarantee of thread safety. This eliminates any possibility of a runtime data race. Each native thread processes its allocated slice of simulation paths completely in parallel, utilizing all available processor cores with zero lock contention or runtime execution overhead.",
+      "title": "CONCURRENCY & PARALLEL SOLVERS",
+      "subtitle": "Harnessing Native Threads and Compile-Time Concurrency Safety",
+      "slide_type": "text-card",
+      "bullets": [
+        "Native Parallelism: Leverages independent OS threads to distribute Monte Carlo path execution.",
+        "Send & Sync Guarantees: Compiler-level verification mathematically prevents data-race scenarios.",
+        "Lock-Free Execution: Independent random seeding allows threads to run without blocking locks.",
+        "Hardware Spanning: Spans across all system logical cores for maximum optimization throughput."
+      ],
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-05-secession",
+      "image_path": "build/slides/v1-05-secession.png",
+      "text": "One of our most interesting mechanics is the stochastic event roll covering what we call the high-ground advantage. When governments try to nationalize off-planet infrastructure, the risk of retaliatory corporate secession is modeled using a mathematical sigmoid threshold. If the space economy dwarfs terrestrial output, corporate defection succeeds and government nationalization is permanently disabled. This mechanic creates a dynamic power balance between terrestrial sovereigns and space-based conglomerates.",
+      "title": "STOCHASTIC DEFECTION DYNAMICS",
+      "subtitle": "Sigmoidal Threshold Modeling for Space Secession",
+      "slide_type": "text-card",
+      "bullets": [
+        "Defection Probability: Computed using a sigmoid function based on Space-to-Earth GDP ratio.",
+        "Hostile Stage: Secession carries a 20% risk of commencing as a hostile embargo.",
+        "Cooperative Cooldown: Active friction naturally cools down to trade cooperation after 10 years.",
+        "FOMO Regulation: A 5% risk of severe AI regulation triggers accelerated off-planet defection."
+      ],
+      "tail_seconds": 2.5
+    },
+    {
+      "id": "v1-06-state-machines",
+      "image_path": "build/slides/v1-06-state-machines.png",
+      "text": "Our simulation manages geopolitical friction using a detailed temporal state machine. If an off-planet secession commences as a hostile embargo, trade exports are capped at just twenty percent. However, this embargo does not last forever. An internal counter tracks the years, naturally cooling the friction down into peaceful trade cooperation after exactly ten years. Concurrently, regulatory FOMO checks simulate a five percent risk of severe AI regulations, which accelerates defection corporate flight, or a twenty-five percent chance of complete deregulation as nations race for survival.",
+      "title": "GEOPOLITICAL STATE MACHINES",
+      "subtitle": "Temporal Ebbs and Flows of Tariffs, Embargoes, and Regulatory FOMO",
+      "slide_type": "text-card",
+      "bullets": [
+        "Embargo Cap: Trade exports from space are severely choked to 20% under active hostilities.",
+        "Decadal Cooldown: Active conflict automatically cools down into trade cooperation after 10 years.",
+        "FOMO Deregulation: High 25% annual restoration probability as nations scramble for AI productivity.",
+        "State Mutability: Dynamic updates safely mutate state flags inside our yearly simulation iteration."
+      ],
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-07-macroeconomics-deflation",
+      "image_path": "build/slides/v1-07-macroeconomics-deflation.png",
+      "text": "Let's explore the simulation's macroeconomic deflation modeling. As artificial intelligence reaches full white-collar exploitation and massive off-planet energy beams saturate Earth, deep supply-side deflation is triggered. While falling prices benefit the real purchasing power of citizens, it devastates governments holding massive national debt. In our model, nominal GDP collapses while the nominal debt burden remains fixed. This causes the real value of the national deficit to balloon rapidly, driving terrestrial sovereigns into severe liquidity deadlock and credit default traps.",
+      "title": "DEFLATION & SOVEREIGN DEBIST",
+      "subtitle": "Sovereign Deficit Expansion and Liquidity Deadlocks under Supply Shocks",
+      "slide_type": "text-card",
+      "bullets": [
+        "Supply-Side Deflation: Massively expanding space product imports force extreme negative inflation.",
+        "Purchasing Power Gain: Consumer real purchasing power expands as terrestrial price indexes collapse.",
+        "Sovereign Credit Trap: Shrinking nominal tax revenue fails to service fixed sovereign debt interests.",
+        "Liquidity Deadlocks: Earth banks hit transaction ceilings, capping space trade and capital flows."
+      ],
+      "tail_seconds": 3.5
+    },
+    {
+      "id": "v1-08-sigmoid-code",
+      "image_path": "build/slides/v1-08-sigmoid-code.png",
+      "text": "Here is our Rust implementation of this sigmoidal transition. The formula maps the space-to-Earth G-D-P ratio to a probability curve. A scaling multiplier of four-point-zero controls the steepness of the transition around the midpoint. If our stochastic roll succeeds, the off-planet corporations secede and transition to a sovereign state status. In Rust, we ensure mathematical safety by explicitly handling division-by-zero cases, immediately returning 100% defection probability if Earth's GDP collapses to zero.",
+      "title": "SIGMOID RUST IMPLEMENTATION",
+      "subtitle": "Translating System Dynamics into Fast Native Code",
+      "slide_type": "code",
+      "code_snippet": "pub fn compute_sigmoid_probability(space_gdp: f64, earth_gdp: f64) -> f64 {\n    if earth_gdp <= 0.0 {\n        return 1.0;\n    }\n    let ratio = space_gdp / earth_gdp;\n    let x = 4.0 * (ratio - 1.0);\n    1.0 / (1.0 + (-x).exp())\n}",
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-09-optimizer-math",
+      "image_path": "build/slides/v1-09-optimizer-math.png",
+      "text": "Now, let's step into the details of our decadal portfolio optimization mathematics. Every ten years, the engine executes a multi-asset grid search. For each weight candidate, we compute the return and volatility. We determine the portfolio Beta, which measures sensitivity relative to traditional benchmarks, and the portfolio Alpha, representing excess annual yields over CAPM expectations. We then seek the target weights that maximize our Sharpe Ratio, using a risk-free rate of two percent.",
+      "title": "DECADAL OPTIMIZER EQUATIONS",
+      "subtitle": "Sharpe, Beta, and Alpha Formulaic Implementations",
+      "slide_type": "text-card",
+      "bullets": [
+        "Sharpe Optimization: Evaluates annualized excess returns relative to portfolio standard deviation.",
+        "Beta Sensitivity: Computes covariance of portfolio returns divided by traditional benchmark variance.",
+        "Alpha Generation: Solves CAPM equations to extract the excess yields of off-planet allocations.",
+        "Stochastic Frontiers: Computes optimal boundaries over 5,000 parallel paths to ensure robustness."
+      ],
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-10-portfolio-solver",
+      "image_path": "build/slides/v1-10-portfolio-solver.png",
+      "text": "Let us review our native solver implementation in Rust. Every decade, we iterate through candidate weight configurations from our candidate weight array, verifying that their sum equals exactly one hundred percent. The algorithm evaluates the historical decade-end values across all five-thousand paths. It computes the average yields, covariance matrices, and Sharpe scores. If a combination records a Sharpe rating higher than our current best, it updates our active allocation structure.",
+      "title": "DECADAL PORTFOLIO OPTIMIZATION",
+      "subtitle": "Capital Rebalancing via Multi-Asset Grid Search",
+      "slide_type": "code",
+      "code_snippet": "for &(w_spy, w_space, w_ai) in &candidate_weights {\n    // ... [Lines omitted for brevity] ...\n    let sharpe = if std_dev_p > 0.0 { \n        (avg_p_ret - rf_rate) / std_dev_p \n    } else { \n        0.0 \n    };\n    if sharpe > best_sharpe {\n        best_sharpe = sharpe;\n        best_w = (w_spy, w_space, w_ai);\n    }\n}",
+      "tail_seconds": 3.5
+    },
+    {
+      "id": "v1-11-rust-safety-benefits",
+      "image_path": "build/slides/v1-11-rust-safety-benefits.png",
+      "text": "Why did we choose Rust for this high-speed simulation pipeline rather than Python or C++? The safety benefits are overwhelming. Rust's compile-time verification guarantees that we avoid memory corruption and out-of-bounds pointer reads, which are notorious in C++. Meanwhile, its compiled nature allows us to process millions of complex mathematical operations per second, leaving Python far behind. Rust's strict error-handling via the Option and Result enums ensures there are absolutely no unhandled panics or crashes in production, making it ideal for institutional financial simulation.",
+      "title": "RUST SIMULATION RELIABILITY",
+      "subtitle": "Guaranteed Type Safety, Memory Boundaries, and High Performance",
+      "slide_type": "text-card",
+      "bullets": [
+        "Memory Boundaries: Compiler enforces explicit boundary checks on array indexing to block crashes.",
+        "Zero-Panic Execution: Pattern-matched Option and Result types handle all edge-cases safely.",
+        "Compile-Time Assurance: Strict compiler validation makes crashes virtually impossible in production.",
+        "No Garbage Collection: Deterministic execution loops remove unpredictable pauses or latency spikes."
+      ],
+      "tail_seconds": 3.0
+    },
+    {
+      "id": "v1-12-execution",
+      "image_path": "build/slides/v1-12-execution.png",
+      "text": "Compiling this simulation in Rust yields a high-performance optimization engine capable of processing millions of stochastic paths in seconds. Now that we've traversed our core algorithms, we're ready to compile the model, run tests, and examine the decadal recommendations generated by the code.",
+      "title": "COMPILATION & EXECUTION",
+      "subtitle": "Ready to run 'cargo check' and execute the Monte Carlo suite",
+      "slide_type": "text-card",
+      "bullets": [
+        "Language: Rust 1.70+ with strong static typing and borrow checker guarantees.",
+        "Concurrency: Native threads can run simulation paths completely in parallel.",
+        "Determinism: Controlled seed random number generators for reproducible runs.",
+        "Dumps: Can output findings to a clean structured file format for external analysis."
+      ],
+      "tail_seconds": 2.0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Rust / Cargo output
+/target
+Cargo.lock
+
+# Log files
+*.log
+*.txt
+!requirements.txt
+
+# OS / Editor temporary files
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Local backup / intermediate compiler files
+/flycheck*
+
+# Video production intermediate and final output files
+/build/
+
+# Local configuration and virtual environment files
+/.venv-wsl-path
+__pycache__/
+*.py[cod]
+*$py.class
